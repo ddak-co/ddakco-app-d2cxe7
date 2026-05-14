@@ -63,12 +63,6 @@ export default function CostManagement() {
     amount: costs.filter(c => c.category === cat).reduce((sum, c) => sum + c.amount, 0),
   })).filter(item => item.amount > 0)
 
-  const monthlyData: Record<string, number> = {}
-  costs.forEach(c => {
-    const month = c.date.substring(0, 7)
-    monthlyData[month] = (monthlyData[month] || 0) + c.amount
-  })
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -163,4 +157,80 @@ export default function CostManagement() {
                 <input
                   type="text"
                   value={newCost.memo}
-                  onChange={(e) => setNewCost({ ...
+                  onChange={(e) => setNewCost({ ...newCost, memo: e.target.value })}
+                  placeholder="예: 급유"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
+              <div className="pt-4 flex gap-2">
+                <Button type="submit" className="flex-1 bg-blue-600 hover:bg-blue-700">
+                  추가하기
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => setShowForm(false)}
+                >
+                  취소
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* 카테고리별 요약 */}
+      {categorySummary.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>카테고리별 비용</CardTitle>
+            <CardDescription>전체 비용 현황</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {categorySummary.map(item => (
+                <div key={item.category} className="flex justify-between items-center p-2 border-b border-gray-200">
+                  <span className="text-gray-700">{item.category}</span>
+                  <span className="font-semibold text-gray-900">₩{item.amount.toLocaleString()}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* 비용 목록 */}
+      <div className="space-y-3">
+        {costs.length > 0 ? (
+          costs
+            .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+            .map(cost => (
+              <Card key={cost.id}>
+                <CardContent className="pt-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-semibold text-gray-900">{cost.memo || cost.category}</h3>
+                      <p className="text-sm text-gray-600 mt-1">
+                        {cost.category} • {new Date(cost.date).toLocaleDateString('ko-KR')}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-semibold text-gray-900">₩{cost.amount.toLocaleString()}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+        ) : (
+          <Card className="text-center py-12">
+            <CardContent>
+              <p className="text-gray-500">등록된 비용이 없습니다</p>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </div>
+  )
+}
